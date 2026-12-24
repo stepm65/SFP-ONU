@@ -130,9 +130,9 @@ jobs:
           files="firmware/${{ steps.meta.outputs.tar }} ODI-Panel-$version-RU-EN-SFU-240408.zip firmware/SHA256SUMS"
           notes="firmware/RELEASE-v$version.md"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release edit "$TAG" --title "ODI Panel $version" --notes-file "$notes" --draft=false
+            gh release edit "$TAG" --title "$TAG" --notes-file "$notes" --draft=false
             gh release upload "$TAG" $files --clobber
           else
-            gh release create "$TAG" $files --title "ODI Panel $version" --notes-file "$notes" --target "${{ steps.tag.outputs.sha }}"
+            gh release create "$TAG" $files --title "$TAG" --notes-file "$notes" --target "${{ steps.tag.outputs.sha }}"
           fi
           gh release view "$TAG" --json url,assets --jq '.url, (.assets[] | "\(.name) \(.size)")' >> "$GITHUB_STEP_SUMMARY"
