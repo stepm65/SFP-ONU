@@ -13,7 +13,7 @@ def page_version(text,label):
         assert '<footer' not in text,label
     else:
         footer=re.search(r'<footer\b[^>]*>(.*?)</footer>',text,re.S)[1]
-        assert re.findall(r'ODI Panel (\d+\.\d+\.\d+)',footer)==[VERSION],label
+        assert re.findall(r'ODI Control Panel (\d+\.\d+\.\d+)',footer)==[VERSION],label
     assert f'name="odi-panel-version" content="{VERSION}"' in text,label
     checks.append(label)
 

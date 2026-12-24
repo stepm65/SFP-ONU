@@ -1,0 +1,11 @@
+{
+  "result": "passed",
+  "version": "1.11.0",
+  "checks": [
+    "src/index.html",
+    "src/login-template.asp",
+    "preview.html",
+    "login-preview.html",
+    "asset URLs, diagnostic version and profile source"
+  ]
+}

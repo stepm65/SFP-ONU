@@ -69,7 +69,7 @@ for n in ['odi-mods-lib.sh','odi-mods-run.sh','odi-diagnostics.sh','odi-uplink.s
 for n in ['fix_speed.sh','fix_sw_ver.sh','fix_vlan_tag.sh','fix_vlan_fwdop.sh']:
  mods['etc/scripts/'+n]=(PROJECT/'src/anime'/n).read_bytes()
 # Self-hosted fonts (SIL OFL 1.1): the panel and login make no external requests.
-FONTS=['exo-2-latin.woff2','exo-2-cyrillic.woff2','jura-latin.woff2','jura-cyrillic.woff2','jetbrains-mono-latin.woff2','jetbrains-mono-cyrillic.woff2','OFL.txt']
+FONTS=['exo-2-latin.woff2','exo-2-cyrillic.woff2','jetbrains-mono-latin.woff2','jetbrains-mono-cyrillic.woff2','OFL.txt']
 for n in FONTS:
  mods['home/httpd/web/panel/fonts/'+n]=(PROJECT/'src/fonts'/n).read_bytes()
 mods['etc/scripts/odi-panel-boot.sh']=(PROJECT/'src/odi-panel-boot.sh').read_bytes()

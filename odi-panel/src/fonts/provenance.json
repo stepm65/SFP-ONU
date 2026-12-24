@@ -9,14 +9,6 @@
         "exo-2-cyrillic.woff2": "b47f37d67877becd66794516601cce5703d182857945ec9d1e7137a1ead38192"
       }
     },
-    "Jura": {
-      "package": "@fontsource-variable/jura",
-      "version": "5.1.1",
-      "files": {
-        "jura-latin.woff2": "4b652d4132b2cd01a8a239687d502f08d050266a4cbc662ba08925e3bbe7b694",
-        "jura-cyrillic.woff2": "1ea4dfe39a7429de76377c98806afe8f1da0aa38d3d37b8eda241db017e2b7a9"
-      }
-    },
     "JetBrains Mono": {
       "package": "@fontsource-variable/jetbrains-mono",
       "version": "5.1.2",

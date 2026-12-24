@@ -15,7 +15,7 @@ def sync_sources(check=False):
             (r'(?<=id="sidebar-version">v)\d+\.\d+\.\d+', VERSION, 1),
         ],
         'login-template.asp': [
-            (r'(?<=ODI Panel )\d+\.\d+\.\d+', VERSION, 1),
+            (r'(?<=ODI Control Panel )\d+\.\d+\.\d+', VERSION, 1),
             (r'(?<=name="odi-panel-version" content=")\d+\.\d+\.\d+', VERSION, 1),
         ],
         'api.cgi': [(r'(?m)^PANEL_VERSION=\d+\.\d+\.\d+$', 'PANEL_VERSION=' + VERSION, 1)],

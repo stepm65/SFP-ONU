@@ -2,75 +2,79 @@
 /* Fonts are served from the stick itself (SIL OFL 1.1, see /panel/fonts/OFL.txt); no external requests. */
 @font-face { font-family: "Exo 2"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/panel/fonts/exo-2-cyrillic.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
 @font-face { font-family: "Exo 2"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/panel/fonts/exo-2-latin.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
-@font-face { font-family: "Jura"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("/panel/fonts/jura-cyrillic.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
-@font-face { font-family: "Jura"; font-style: normal; font-weight: 300 700; font-display: swap; src: url("/panel/fonts/jura-latin.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap; src: url("/panel/fonts/jetbrains-mono-cyrillic.woff2") format("woff2"); unicode-range: U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116; }
 @font-face { font-family: "JetBrains Mono"; font-style: normal; font-weight: 100 800; font-display: swap; src: url("/panel/fonts/jetbrains-mono-latin.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 :root {
   color-scheme: dark;
   --font-ui: "Exo 2", -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
-  --font-display: "Jura", "Exo 2", "Segoe UI", Arial, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
   --text-small: 12px;
   --text-body: 14px;
   --text-title: 18px;
   --text-page: 30px;
   /* Dark is the default theme; [data-theme=light] below redefines the colours only. */
-  --ink: #ecf6f9;
-  --muted: #9db7c3;
-  --dim: #86a5b3;
-  --line: #244754;
-  --field-line: #456f7e;
-  --field: #0b1f29;
-  --accent: #24c6d4;
-  --on-accent: #062b33;
-  --accent-soft: rgba(36, 198, 212, .12);
-  --accent-line: rgba(36, 198, 212, .34);
-  --blue: #4fd6e2;
-  --nav: #0c202a;
-  --nav-line: #1d3a46;
-  --bg: #08161d;
-  --surface: #0f2833;
-  --surface-soft: #153441;
-  --green: #66e1b4;
-  --green-soft: rgba(102, 225, 180, .12);
-  --amber: #ffc56c;
-  --amber-soft: rgba(255, 197, 108, .12);
-  --amber-line: rgba(255, 197, 108, .34);
-  --danger: #ffb09f;
-  --danger-soft: rgba(255, 176, 159, .10);
-  --danger-line: rgba(255, 176, 159, .38);
-  --violet: #a9b6f5;
+  --ink: #eceef1;
+  --muted: #b4bac3;
+  --dim: #9ba2ac;
+  --line: #30353c;
+  --field-line: #7c838d;
+  --field: #1c2025;
+  --accent: #f8b444;
+  --on-accent: #281800;
+  --accent-soft: rgba(248, 180, 68, .12);
+  --accent-line: rgba(248, 180, 68, .32);
+  --blue: #ffc365;
+  --nav: #15181c;
+  --nav-line: #282d34;
+  --bg: #101216;
+  --surface: #191c20;
+  --surface-soft: #22262d;
+  --green: #71d9ad;
+  --green-soft: rgba(113, 217, 173, .12);
+  --amber: #ffab7a;
+  --amber-soft: rgba(255, 171, 122, .10);
+  --amber-line: rgba(255, 171, 122, .32);
+  --danger: #ffb4ab;
+  --danger-soft: rgba(255, 180, 171, .07);
+  --danger-line: rgba(255, 180, 171, .45);
+  --violet: #a9b1e0;
   --radius-card: 16px;
   --radius-control: 10px;
   --control-height: 44px;
   --space-card: 24px;
+  --surface-top: #1c2025;
+  --series: #86a9e4;
+  --shadow: 0 1px 3px rgba(0, 0, 0, .22);
+  --glow: radial-gradient(ellipse 50% 75% at 77% 36%, rgba(248, 180, 68, .065), transparent 72%);
 }
 :root[data-theme=light] {
   color-scheme: light;
-  --ink: #172737;
-  --muted: #4f6472;
-  --dim: #5b707d;
-  --line: #d3dfe4;
-  --field-line: #8fa8b4;
-  --field: #f8fbfc;
-  --accent-soft: rgba(0, 126, 146, .10);
-  --accent-line: rgba(0, 126, 146, .32);
-  --blue: #00697a;
+  --ink: #1b1f24;
+  --muted: #4d5560;
+  --dim: #5c6470;
+  --line: #d6dae0;
+  --field-line: #8b93a0;
+  --field: #fff;
+  --accent-soft: rgba(248, 180, 68, .17);
+  --accent-line: rgba(190, 128, 20, .45);
+  --blue: #7a5200;
   --nav: #fff;
-  --nav-line: #d7e1e6;
-  --bg: #edf2f4;
+  --nav-line: #dce1ea;
+  --bg: #eef0f3;
   --surface: #fff;
-  --surface-soft: #f1f6f8;
-  --green: #06694b;
-  --green-soft: rgba(8, 121, 86, .10);
-  --amber: #8a4b08;
-  --amber-soft: #fff3dd;
-  --amber-line: #e4c38a;
-  --danger: #a03932;
-  --danger-soft: #fff3f0;
+  --surface-soft: #f3f5f8;
+  --green: #00694a;
+  --green-soft: rgba(0, 135, 95, .10);
+  --amber: #9a4310;
+  --amber-soft: #fff1e8;
+  --amber-line: #eab694;
+  --danger: #9c342d;
+  --danger-soft: #fff6f5;
   --danger-line: #e0aaa3;
-  --violet: #5a68b8;
+  --violet: #5a63b0;
+  --surface-top: #fff;
+  --series: #3f6fbf;
+  --shadow: 0 1px 2px rgba(20, 24, 30, .06);
 }
 html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 * { box-sizing: border-box; }
@@ -92,7 +96,7 @@ input[type=file]::file-selector-button {
   font: inherit;
   cursor: pointer;
 }
-:focus-visible { outline: 3px solid #eaa442; outline-offset: 3px; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
 [hidden] { display: none !important; }
 
 .language-switch { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 99px; background: var(--surface-soft); flex-shrink: 0; }
