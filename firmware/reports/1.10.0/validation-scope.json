@@ -1,0 +1,46 @@
+{
+  "version": "1.10.0",
+  "firmware_sha256": "31ad7fd2b3715c2f34b3043901d8a173afbc5ff0960b3eb5f942786b5721862a",
+  "physical_onu_test_this_version": false,
+  "reproducible_build": {
+    "SOURCE_DATE_EPOCH": 1798070400,
+    "identical_tar_from_two_builds": true
+  },
+  "checks": [
+    "jsdom/Chromium JavaScript tests passed, including release and unified browser checks against pages extracted from the built SquashFS",
+    "new layout test: sections keep drafts, unsaved-change list masks credentials, theme switch, live/stale optical readings, file box",
+    "Python backend, firmware, terminal, diagnostics, debug guard, uplink and version tests passed",
+    "axe-core 4.10.2 (WCAG 2 A/AA, best practices) on the preview in both themes: no findings on enabled controls",
+    "refreshed RU/EN screenshots",
+    "TAR MD5, kernel CRC32, partition bounds, full SquashFS comparison and source/built byte equality"
+  ],
+  "not_passing_in_this_environment": {
+    "tests": [
+      "test_debug_lifecycle.py",
+      "test_logging.py",
+      "test_mods.py",
+      "test_ui.cjs"
+    ],
+    "note": "fail identically on unmodified 1.9.23 in the same container (test_ui.cjs needs a separate Playwright server); not affected by this change"
+  },
+  "preserved": [
+    "kernel",
+    "drivers",
+    "bin/omci_app",
+    "bin/boa patch",
+    "all CGI actions (only the version label changed)",
+    "device scripts",
+    "firmware bank writer and upload protocol",
+    "subscriber settings"
+  ],
+  "rootfs_bytes": 2420372,
+  "rootfs_limit": 2572288,
+  "limits": [
+    "no physical ONU test of this firmware",
+    "real optical value formats are parsed from known command output, not verified with this version on the device",
+    "REMOTE_ADDR delivery by Boa and Boa CGI time limits are not verified on the device"
+  ],
+  "changed_vs_1.9.23": [
+    "web interface only: layout, dark and light themes, overview, sections on long pages, unsaved-change list, file boxes, sign-in and factory page styles"
+  ]
+}

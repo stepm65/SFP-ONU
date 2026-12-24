@@ -575,3 +575,10 @@ UNI, мосты, GEM и T-CONT|UNI, bridges, GEM and T-CONT
 Использование памяти|Memory Usage
 
 Панель диагностики|Diagnostic panel
+Инструменты|Tools
+Сменить тему|Switch theme
+Регистрация PON и сигнал RX|PON registration and RX signal
+Система|System
+Пользовательские версии ПО применяются в режиме 3. Для Eltex OLT — 0 · Стандартный.|Custom software versions apply in mode 3. For Eltex OLT use 0 · Standard.
+HEX: 20 цифр. ASCII: 10 печатных символов. Что уходит на OLT, показывает diag gpon get password.|HEX: 20 digits. ASCII: 10 printable characters. diag gpon get password shows what is sent to the OLT.
+Версия панели · раздел «Прошивка»|Panel version · Firmware section

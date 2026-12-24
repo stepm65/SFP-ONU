@@ -25,17 +25,20 @@ const server=http.createServer((req,res)=>{
     for(const tab of ['overview','identity','profiles','native-backup','firmware','diagnostics','native-password']){
      await evaluate(`dirty=false;location.hash='#${tab}';scrollTo(0,0)`);await wait(160);
      assert(await evaluate('document.documentElement.scrollWidth<=innerWidth'),`${lang} ${width} ${tab}: overflow`);
-     assert(await evaluate("getComputedStyle(document.getElementById('diagnostic-rail')).display!=='none'"));
+     assert(await evaluate("getComputedStyle(document.getElementById('pon-chip')).display!=='none'"));
      assert.equal(await evaluate("document.querySelectorAll('#diagnostic-toggle,select#language').length"),0);
      if(tab==='profiles')assert.equal(await evaluate("document.querySelectorAll('#main iframe').length"),0);
      if(tab==='native-backup')assert(await evaluate("!!document.querySelector('#main .maintenance-frame')"));
      if(width===1440||width===390&&tab==='overview'){
+      // Fit the window to the page so the fixed sidebar spans the whole screenshot.
+      const height=Math.max(1000,await evaluate("Math.ceil(document.getElementById('main').getBoundingClientRect().bottom+scrollY)"));await call('Emulation.setDeviceMetricsOverride',{width,height,deviceScaleFactor:1,mobile:false});await wait(120);
       const shot=await call('Page.captureScreenshot',{format:'png',captureBeyondViewport:true});fs.writeFileSync(path.join(shots,lang,(width===390?'mobile':tab)+'.png'),Buffer.from(shot.data,'base64'));
       if(width===1440&&tab==='diagnostics'){
-       await evaluate("document.querySelector('[data-guard-action=start]').closest('section').scrollIntoView({block:'start'})");
+       await evaluate("openPane('debug');document.querySelector('[data-guard-action=start]').closest('section').scrollIntoView({block:'start'})");
        const probeShot=await call('Page.captureScreenshot',{format:'png'});fs.writeFileSync(path.join(shots,lang,'reboot-probe.png'),Buffer.from(probeShot.data,'base64'));
       }
      }
+     await call('Emulation.setDeviceMetricsOverride',{width,height:1000,deviceScaleFactor:1,mobile:false});
      checks.push({lang,width,tab});
     }
    }

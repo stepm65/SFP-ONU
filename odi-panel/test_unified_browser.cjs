@@ -46,7 +46,7 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
     for(const tab of ['overview','identity','vlan','link','mods','firmware','diagnostics','profiles','native-backup','native-password']){
      await evaluate(`dirty=false;location.hash='#${tab}'`);await settle();
      const m=await evaluate('('+measure.toString()+')(document)');assert(!m.overflow,`${width} ${language} ${rail} ${tab} shell overflow`);assert.deepEqual(m.tiny,[],`${width} ${language} ${rail} ${tab} small text: ${JSON.stringify(m.tiny)}`);
-     assert(await evaluate(`Array.from(document.querySelectorAll('.card-head h2')).every(e=>getComputedStyle(e).fontSize==='16px')`),tab+' card heading');
+     assert(await evaluate(`Array.from(document.querySelectorAll('.card-head h2')).every(e=>getComputedStyle(e).fontSize==='18px')`),tab+' card heading');
      if(tab==='native-backup'){
       await frameReady();
       assert(await evaluate(`document.querySelector('.maintenance-frame').getBoundingClientRect().height>400`),'maintenance visible at first open');
@@ -61,8 +61,8 @@ const wait=ms=>new Promise(r=>setTimeout(r,ms));
    for(const route of routes){
     await evaluate(`dirty=false;document.getElementById('main').innerHTML=nativeEmbed(${JSON.stringify('/'+route)},'Factory form');sizeNativeFrames()`);await frameReady();
     const m=await evaluate('('+measure.toString()+')(document.querySelector(".native-frame").contentDocument)');assert.equal(m.font,'14px',route);assert.deepEqual(m.tiny,[],route+' small text');assert(!m.overflow,route+' frame overflow');
-    const fonts=await evaluate(`(()=>{const d=document.querySelector('.native-frame').contentDocument;return [...d.querySelectorAll('.native-table:not(.native-note) td,.native-table:not(.native-note) th')].filter(e=>e.getClientRects().length).map(e=>d.defaultView.getComputedStyle(e).fontSize)})()`);assert(fonts.every(s=>['14px','16px'].includes(s)),route+' inconsistent table scale: '+[...new Set(fonts)]);
-    const sectionColors=await evaluate(`(()=>{const d=document.querySelector('.native-frame').contentDocument;return [...d.querySelectorAll('.native-section font')].map(e=>d.defaultView.getComputedStyle(e).color)})()`);assert(sectionColors.every(c=>c==='rgb(23, 39, 55)'),route+' unreadable section labels: '+sectionColors);
+    const fonts=await evaluate(`(()=>{const d=document.querySelector('.native-frame').contentDocument;return [...d.querySelectorAll('.native-table:not(.native-note) td,.native-table:not(.native-note) th')].filter(e=>e.getClientRects().length).map(e=>d.defaultView.getComputedStyle(e).fontSize)})()`);assert(fonts.every(s=>['14px','18px'].includes(s)),route+' inconsistent table scale: '+[...new Set(fonts)]);
+    const sectionColors=await evaluate(`(()=>{const d=document.querySelector('.native-frame').contentDocument;return [...d.querySelectorAll('.native-section font')].map(e=>d.defaultView.getComputedStyle(e).color)})()`);assert(sectionColors.every(c=>c==='rgb(236, 246, 249)'),route+' unreadable section labels: '+sectionColors);
     const first=await evaluate(`document.querySelector('.native-frame').clientHeight`);await wait(130);assert.equal(await evaluate(`document.querySelector('.native-frame').clientHeight`),first,route+' unstable frame height');
     checks.push({width,route,font:m.font});if(['status.asp','tcpiplan.asp','saveconf.asp'].includes(route))await capture(route.replaceAll('/','_')+'-'+width);
    }

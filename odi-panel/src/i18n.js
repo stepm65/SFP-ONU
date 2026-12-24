@@ -26,5 +26,17 @@ window.ODILang=(()=>{
  return{t,apply,watch,set,get:()=>lang};
 })();
 
+// Dark by default; the choice is kept in this browser and mirrored to embedded factory pages.
+window.ODITheme=(()=>{
+ const root=document.documentElement,name='odi-panel-theme';
+ const get=()=>root.getAttribute('data-theme')==='light'?'light':'dark';
+ function paint(doc){try{if(get()==='light')doc.documentElement.setAttribute('data-theme','light');else doc.documentElement.removeAttribute('data-theme');}catch(_){}}
+ function set(next,persist=true){if(next==='light')root.setAttribute('data-theme','light');else root.removeAttribute('data-theme');if(persist)try{localStorage.setItem(name,get());}catch(_){}document.querySelectorAll('iframe').forEach(f=>{try{paint(f.contentDocument);}catch(_){}});}
+ function bind(){document.querySelectorAll('[data-theme-toggle]').forEach(b=>b.onclick=()=>set(get()==='light'?'dark':'light'));}
+ try{set(localStorage.getItem(name),false);}catch(_){}
+ window.addEventListener('storage',e=>{if(e.key===name)set(e.newValue,false);});
+ return{get,set,paint,bind};
+})();
+
 function languageSwitch(){return '<div class="language-switch" role="group" aria-label="Language / Язык" data-no-translate><button type="button" data-language="ru">RU</button><button type="button" data-language="en">EN</button></div>';}
 function bindLanguageSwitch(){document.querySelectorAll('[data-language]').forEach(button=>{button.setAttribute('aria-pressed',String(button.dataset.language===ODILang.get()));button.onclick=()=>ODILang.set(button.dataset.language);});}

@@ -15,7 +15,7 @@ const nativeWan={pon:null,mode:null};
 const duplicatePaths=new Set(['/logout.asp','/adminlogout.asp','/userlogout.asp','/multi_lang.asp','/wanmode.asp','/multi_wan_generic.asp','/boaform/formWanRedirect','/epon.asp','/gpon.asp','/omci_info.asp','/vlan.asp','/linkmode.asp','/linkmode_eth.asp','/reboot.asp','/upgrade.asp','/saveconf.asp']);
 function nativeNavigation(){
  const nav=document.getElementById('native-nav');
- nav.innerHTML=rootSections.map(([id,label,path])=>'<a href="#'+id+'" '+(id.startsWith('native-')?'data-native="'+id.slice(7)+'"':'data-tab="'+id+'"')+'><svg class="nav-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg><span>'+esc(label)+'</span></a>').join('');ODILang.apply(nav);if(typeof tab!=='undefined')paintSectionNav();
+ nav.innerHTML=rootSections.map(([id,label,name,group],i)=>(group===rootSections[i-1]?.[3]?'':'<div class="nav-label">'+esc(group)+'</div>')+'<a href="#'+id+'" '+(id.startsWith('native-')?'data-native="'+id.slice(7)+'"':'data-tab="'+id+'"')+'>'+icon(name,20,'nav-icon')+'<span>'+esc(label)+'</span></a>').join('');ODILang.apply(nav);if(typeof tab!=='undefined')paintSectionNav();
 }
 function nativePage(){if(location.hash==='#native-backup')return backupPage();if(location.hash==='#native-recovery')return header('Восстановление доступа','Запасной вход в управление устройством.')+card('Резервный интерфейс','Открывает сохранённый интерфейс прошивки в новой вкладке. Используйте, если основная панель недоступна.',(preview?'<button type="button" class="button secondary" disabled>Открыть резервный интерфейс</button><p class="muted">Доступно только на устройстве.</p>':'<a class="button secondary" href="/legacy.html" target="_blank" rel="noopener">Открыть резервный интерфейс</a>')+'<p class="muted">Прямой адрес: <code>/legacy.html</code></p>');const entry=nativePages.find(p=>p[0]===location.hash.slice(8));if(!entry)return header('Штатные разделы','');const [,label,url]=entry;if(url.replace(/^\/admin\//,'/')==='/multi_lang.asp')return panelLanguagePage();
  return header(esc(label),'')+
@@ -82,7 +82,7 @@ function sizeNativeFrames(){
   function fit(){try{
    const next=frame.contentDocument;if(!next?.body||next.readyState==='loading'||!next.body.childNodes.length)return;
    if(next===doc&&content?.parentElement===doc.body){schedule();return;}
-   stopDocument();doc=next;if(preview)ODILang.apply(doc);
+   stopDocument();doc=next;if(preview)ODILang.apply(doc);window.ODITheme?.paint(doc);
    // A session/legacy redirect must never display another complete panel here.
    if(doc.querySelector('.sidebar,#native-nav,frameset,form[name="cmlogin"]')){
     frame.hidden=true;let error=frame.nextElementSibling;

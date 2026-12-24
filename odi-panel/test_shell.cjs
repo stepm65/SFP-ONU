@@ -5,7 +5,7 @@ w.localStorage.setItem('odi-panel-layout','compact');
 w.ODINativePreview={'/saveconf.asp':'<body>Backup form</body>'};
 for(const f of ['translations.js','i18n.js','native-menu.js','mods.js','uplink.js','mackey.js','ploam.js','firmware.js','diagnostics.js','profiles.js','terminal.js','ux.js','layout.js','panel.js'])vm.runInContext(fs.readFileSync(p+'/src/'+f,'utf8').replace('const preview =','let preview ='),c);
 await new Promise(r=>setTimeout(r,30));
-assert.equal(d.body.dataset.layout,'diagnostic');assert(!d.getElementById('diagnostic-toggle'));assert(!d.getElementById('diagnostic-rail').hidden);assert(!d.querySelector('select#language'));
+assert.equal(d.body.dataset.layout,'diagnostic');assert(!d.getElementById('diagnostic-toggle'));assert(d.getElementById('pon-chip'));assert(!d.getElementById('diagnostic-rail'));assert(!d.querySelector('select#language'));
 const draft=d.querySelector('[name=LOID]');draft.value='keep-draft';draft.dispatchEvent(new w.Event('input',{bubbles:true}));
 for(const lang of ['en','ru']){d.querySelector('[data-language='+lang+']').click();assert.equal(d.documentElement.lang,lang);assert.equal(draft.value,'keep-draft');assert.equal(d.querySelector('#language [aria-pressed=true]').dataset.language,lang);}
 vm.runInContext("dirty=false;location.hash='#profiles';render()",c);assert(!d.querySelector('#main iframe'));
@@ -20,5 +20,5 @@ w.fetch=async(url)=>response(200,url.includes('formLogout')?'OK':'<form name="cm
 requests=[];w.fetch=async()=>{requests.push(1);throw Error('must not fetch');};
 vm.runInContext("preview=false;busy=false;dirty=true;confirmAction=async()=>false;",c);await vm.runInContext('logoutPanel({preventDefault(){}})',c);assert.equal(requests.length,0);assert(vm.runInContext('dirty',c));
 vm.runInContext("dirty=false",c);d.querySelector('.native-frame').contentWindow.nativeDirty=true;await vm.runInContext('logoutPanel({preventDefault(){}})',c);assert.equal(requests.length,0);
-w.close();fs.writeFileSync(p+'/shell-test-report.json',JSON.stringify({result:'passed',checks:['diagnostics always visible despite old compact preference','RU/EN buttons preserve unsaved fields','backup separated from Profiles and selected under System','logout posts stock endpoint and fields and verifies session removal','active session, HTTP errors and network errors never count as successful logout','unsaved panel and embedded form drafts can cancel logout']},null,2));console.log('Shell and logout checks passed');
+w.close();fs.writeFileSync(p+'/shell-test-report.json',JSON.stringify({result:'passed',checks:['PON state always visible in the top bar despite old compact preference','RU/EN buttons preserve unsaved fields','backup separated from Profiles and selected under System','logout posts stock endpoint and fields and verifies session removal','active session, HTTP errors and network errors never count as successful logout','unsaved panel and embedded form drafts can cancel logout']},null,2));console.log('Shell and logout checks passed');
 })().catch(e=>{console.error(e);process.exit(1)});
