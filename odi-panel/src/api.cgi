@@ -6,7 +6,7 @@ export PATH
 LC_ALL=C
 export LC_ALL
 umask 077
-PANEL_VERSION=1.11.0
+PANEL_VERSION=1.11.1
 STATE=/tmp/odi-panel
 FLASH=/etc/scripts/flash
 NV=/bin/nv
@@ -47,10 +47,14 @@ get_nv() {
 # xmlconfig renders the 3-byte OUI array as "aa,bb,cc" (at least while unset),
 # while the factory form and this panel use 6 hex digits. Compare one canonical form.
 norm_oui() { printf '%s' "$1" | sed 's/,//g;y/ABCDEF/abcdef/'; }
+# xmlconfig stores ELAN_MAC_ADDR as bytes and always prints lowercase hex, so
+# an uppercase address would fail the exact read-back check below.
+norm_mac() { printf '%s' "$1" | sed 'y/ABCDEF/abcdef/'; }
 get_value() {
  case "$1" in
  sw_custom_version0|sw_custom_version1) get_nv "$1" || :;;
  OUI) go=$(get_flash OUI) || return 1; norm_oui "$go";;
+ ELAN_MAC_ADDR) go=$(get_flash ELAN_MAC_ADDR) || return 1; norm_mac "$go";;
  *) get_flash "$1";;
  esac
 }
@@ -309,6 +313,7 @@ while IFS='=' read -r key value; do
   decode "$value" && valid "$key" "$dec" || fail '400 Bad Request' "Invalid value: $key"
   case "$key" in OMCI_CUSTOM_ME|OMCI_VEIP_SLOT_ID) dec=$(awk -v n="$dec" 'BEGIN{printf "%.0f",n}');; esac
   [ "$key" != OUI ] || dec=$(norm_oui "$dec")
+  [ "$key" != ELAN_MAC_ADDR ] || dec=$(norm_mac "$dec")
   old=$(get_value "$key") || fail '400 Bad Request' "Unsupported field: $key"
   printf '%s' "$dec" >"$WORK/new-$key"; printf '%s' "$old" >"$WORK/old-$key"
  elif [ "$action" = bank ]; then

@@ -21,7 +21,7 @@ if a[0] in ('get','getenv','-g'):
  else:print('GET fail')
 elif a[0] in ('set','setenv','-s'):
  if d.get('_fail')==a[1] and a[2]=='FAIL':print('write failed');sys.exit(1)
- d[a[1]]=a[2];p.write_text(json.dumps(d));print(a[1]+'='+a[2])
+ d[a[1]]=a[2].lower() if a[1]=='ELAN_MAC_ADDR' else a[2];p.write_text(json.dumps(d));print(a[1]+'='+a[2])
 elif a[0]=='-of':pass
 '''
 def exercise(shell,label):
@@ -78,6 +78,9 @@ def exercise(shell,label):
   bad('save',{'OUI':'xxxxxx'})
   bad('save',{'ELAN_MAC_ADDR':'112233445566'})
   good('save',{'ELAN_MAC_ADDR':'112233445566','MAC_KEY':'f'*32})
+  # The device prints the MAC in lowercase whatever case was written.
+  good('save',{'ELAN_MAC_ADDR':'AABBCCDDEEFF','MAC_KEY':'e'*32});assert store()['ELAN_MAC_ADDR']=='aabbccddeeff' and store()['MAC_KEY']=='e'*32
+  good('save',{'ELAN_MAC_ADDR':'aAbBcCdDeE01','MAC_KEY':'d'*32});assert store()['ELAN_MAC_ADDR']=='aabbccddee01'
   good('save',{'LOID':'','sw_custom_version0':'CUSTOM0','sw_custom_version1':'CUSTOM1'})
   assert store()['LOID']==store()['LOID_OLD']=='' and store()['LOID_PASSWD']==store()['LOID_PASSWD_OLD']=='pass'
   good('save',{'LOID':'new-id','LOID_PASSWD':'new-pass'});assert store()['LOID']==store()['LOID_OLD']=='new-id' and store()['LOID_PASSWD']==store()['LOID_PASSWD_OLD']=='new-pass'

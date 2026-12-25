@@ -14,6 +14,7 @@ for(const invalid of ['','xyz','00112233445','00112233445566','00:11-22:33:44:55
  for(const f of ['translations.js','i18n.js','native-menu.js','mods.js','uplink.js','mackey.js','ploam.js','firmware.js','diagnostics.js','profiles.js','terminal.js','ux.js','layout.js','panel.js'])vm.runInContext(fs.readFileSync(p+'/src/'+f,'utf8'),dom.getInternalVMContext());
  await new Promise(r=>setTimeout(r,20));const mac=w.document.querySelector('[name=ELAN_MAC_ADDR]'),key=w.document.querySelector('[name=MAC_KEY]');
  mac.value='00:11:22:33:44:55';w.document.getElementById('generate-mackey').click();assert.equal(mac.value,'001122334455');assert.equal(key.value,generate(mac.value));assert.equal(network,0);
+ mac.value='AA:BB:CC:DD:EE:FF';w.document.getElementById('generate-mackey').click();assert.equal(mac.value,'aabbccddeeff');assert.equal(key.value,crypto.createHash('md5').update('hsgq1.9aAABBCCDDEEFF').digest('hex'));
  w.ODILang.set('en');assert.equal(key.value,generate(mac.value));assert(w.document.querySelector('[data-settings=mac] button[type=submit]').disabled);
  assert.equal(w.document.querySelectorAll('[data-tab=wan]').length,1);assert.equal(w.document.querySelectorAll('[data-native=wanmode],[data-native=wan],[data-native=epon]').length,0);
  assert(!w.document.body.textContent.includes('Panel 1.0'));w.close();

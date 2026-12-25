@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="ru">
 <head>
-<meta charset="utf-8"><meta name="odi-panel-version" content="1.11.0"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
+<meta charset="utf-8"><meta name="odi-panel-version" content="1.11.1"><meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate"><meta http-equiv="Pragma" content="no-cache"><meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>try{if(localStorage.getItem('odi-panel-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 <title>ODI Control Panel · Вход</title>
@@ -177,7 +177,7 @@ footer{padding:16px 20px 24px;text-align:center;font-size:var(--text-small);colo
 <input type="hidden" value="/admin/login.asp" name="submit-url">
 </form>
 </section></main></div>
-<footer><span data-en="Local device management">Локальное управление устройством</span> · ODI Control Panel 1.11.0</footer>
+<footer><span data-en="Local device management">Локальное управление устройством</span> · ODI Control Panel 1.11.1</footer>
 <script>
 (function(){
  var language=document.getElementById('language'),pass=document.getElementById('password'),reveal=document.getElementById('reveal'),lang='ru';

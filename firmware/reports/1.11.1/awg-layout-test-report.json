@@ -1,0 +1,13 @@
+{
+  "result": "passed",
+  "environment": "jsdom; no device",
+  "checks": [
+    "one section visible, drafts and unsaved marks survive switching",
+    "changes listed old → new, escaped, translated, credentials masked",
+    "the open section is kept when data is reloaded",
+    "dark by default; the switch is remembered",
+    "tabs follow the page heading; the chart period is kept, with focus, across refreshes",
+    "overview shows device readings, unread values stay unread, stale data is never shown as registered",
+    "file box keeps the native input and shows the chosen name"
+  ]
+}

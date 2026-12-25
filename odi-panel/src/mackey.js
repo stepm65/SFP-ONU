@@ -291,10 +291,10 @@ function binl2b64(binarray)
 function normalize(mac){
  const value=String(mac).trim();
  if(!/^(?:[0-9a-f]{12}|(?:[0-9a-f]{2}:){5}[0-9a-f]{2}|(?:[0-9a-f]{2}-){5}[0-9a-f]{2}|[0-9a-f]{4}(?:\.[0-9a-f]{4}){2})$/i.test(value))throw new Error('Введите корректный MAC: 12 hex-цифр или 6 пар через двоеточие.');
- return value.replace(/[:.\-]/g,'').toUpperCase();
+ return value.replace(/[:.\-]/g,'').toLowerCase();
 }
 // Matches odi-tools.dextercai.com (retrieved bundle index-4fafcabd.js).
-function generate(mac){return hex_md5('hsgq1.9a'+normalize(mac)).toLowerCase();}
+function generate(mac){return hex_md5('hsgq1.9a'+normalize(mac).toUpperCase()).toLowerCase();}
 return {normalize,generate};
 })();
 function bindMacKey(){const button=document.getElementById('generate-mackey');if(!button)return;button.onclick=()=>{
