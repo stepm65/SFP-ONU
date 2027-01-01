@@ -45,6 +45,22 @@ diag_mib() {
  [ ! -s "$DWORK/details" ] || cp "$DWORK/details" "$DWORK/mib"
  emit "me_$me" "$(awk 'NR<=350{if(length($0)>600)$0=substr($0,1,600);print}NR==351{print "[output truncated]"}' "$DWORK/mib" | diag_redact)"
 }
+# The password the PON driver holds now. Requested only from the registration form;
+# telemetry and diagnostics stay redacted.
+diag_ploam() {
+ [ ! -d "$STATE/write.lock" ] || return 1
+ mkdir "$STATE/read.lock" 2>/dev/null || return 1
+ DWORK=$STATE/read.lock
+ diag_started=$(diag_now); diag_incomplete=0
+ trap 'rm -r "$DWORK"' 0
+ trap 'exit 1' 1 2 15
+ headers
+ diag_run /bin/diag gpon get password
+ emit ploam_text "$(awk 'NR<=8{print substr($0,1,200)}' "$DWORK/out")"
+ diag_run /bin/diag gpon get password-hex
+ emit ploam_hex "$(awk 'NR<=8{print substr($0,1,200)}' "$DWORK/out")"
+ emit ok 1
+}
 diag_collect() {
  [ ! -d "$STATE/write.lock" ] || return 1
  mkdir "$STATE/read.lock" 2>/dev/null || return 1

@@ -66,7 +66,10 @@ def exercise(shell,label):
   bad('save',{'GPON_PLOAM_PASSWD':'0'*20})
   good('save',{'GPON_PLOAM_PASSWD':'0'*20,'GPON_PLOAM_FORMAT':'0'})
   good('save',{'GPON_PLOAM_PASSWD':'30313233343536373839','GPON_PLOAM_FORMAT':'1'});assert store()['GPON_PLOAM_PASSWD']=='30313233343536373839' and store()['GPON_PLOAM_FORMAT']=='1'
-  bad('save',{'GPON_PLOAM_PASSWD':'0123456789','GPON_PLOAM_FORMAT':'1'})
+  # A 10-character record is stored as typed, like "flash set" on the device.
+  good('save',{'GPON_PLOAM_PASSWD':'0000000000','GPON_PLOAM_FORMAT':'0'});assert store()['GPON_PLOAM_PASSWD']=='0000000000' and store()['GPON_PLOAM_FORMAT']=='0'
+  for wrong in ['000000000','00000000000','000 000000','00000000;a','$(reboot)0','0000000*00']:bad('save',{'GPON_PLOAM_PASSWD':wrong,'GPON_PLOAM_FORMAT':'0'})
+  good('save',{'GPON_PLOAM_PASSWD':'30313233343536373839','GPON_PLOAM_FORMAT':'1'})
   bad('save',{'GPON_PLOAM_FORMAT':'2'})
   good('save',{'OUI':'aabbcc'});assert store()['OUI']=='aabbcc'
   bad('save',{'OUI':'aa:bb:cc'})

@@ -225,3 +225,8 @@ dialog{width:calc(100% - 32px);max-width:460px;padding:25px;border:1px solid var
 @media(max-width:360px){.topbar .pon-chip span{display:none}}
 @media(prefers-reduced-motion:reduce){.sidebar{transition:none}}
 .brand b{font-weight:inherit}.drop b{font-weight:650}
+.ploam-check{margin-top:22px;padding:16px 18px;border:1px solid var(--line);border-radius:12px}
+.ploam-check-head{display:flex;align-items:center;justify-content:space-between;gap:12px 18px;flex-wrap:wrap}.ploam-check-head b{display:block;font-weight:650}.ploam-check-head small{color:var(--muted);font-size:13px}
+.ploam-values{display:grid;grid-template-columns:repeat(2,minmax(0,auto));justify-content:start;gap:10px 36px;margin:14px 0 0;padding-top:14px;border-top:1px solid var(--line)}.ploam-values dt{font-size:13px;color:var(--muted);margin-bottom:3px}.ploam-values dd{margin:0;overflow-wrap:anywhere}
+.ploam-verdict{margin:10px 0 0}.ploam-verdict.ok{color:var(--green)}.ploam-verdict.warn{color:var(--amber)}
+@media(max-width:560px){.ploam-values{grid-template-columns:minmax(0,1fr)}}

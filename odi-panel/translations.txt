@@ -293,7 +293,6 @@ LOID и пароль общие для GPON и EPON.|LOID and password are share
 HEX · 20 цифр|HEX · 20 digits
 ASCII · 10 символов|ASCII · 10 characters
 Переключение формата сохраняет те же 10 байт пароля.|Switching format preserves the same 10 password bytes.
-HEX: 20 цифр. ASCII: 10 печатных символов.|HEX: 20 digits. ASCII: 10 printable characters.
 6 hex-цифр идентификатора производителя, без разделителей.|6 hexadecimal digits of the manufacturer identifier, without separators.
 ASCII PLOAM должен содержать ровно 10 печатных символов.|ASCII PLOAM must contain exactly 10 printable characters.
 HEX PLOAM должен содержать ровно 20 hex-цифр.|HEX PLOAM must contain exactly 20 hexadecimal digits.
@@ -366,7 +365,6 @@ PLOAM requires an explicit display format|PLOAM requires an explicit display for
 Данные временно недоступны.|Data temporarily unavailable.
 Инициализация: проверьте наличие сигнала и режим PON.|Initialisation: check optical signal and PON mode.
 Ожидание параметров от OLT.|Waiting for OLT parameters.
-Обмен серийным номером: сравните GPON SN с рабочим профилем.|Serial-number exchange: compare GPON SN with the working profile.
 Ranging: проверьте регистрацию и совместимость с OLT.|Ranging: check registration and OLT compatibility.
 Регистрация активна. Интернет дополнительно зависит от OMCI, GEM и VLAN.|Registration active. Internet also depends on OMCI, GEM and VLAN.
 Потеря синхронизации: проверьте оптику и историю переходов.|Loss of synchronisation: check optics and transition history.
@@ -538,7 +536,6 @@ SFP-порт|SFP port
 PVID / обработка тегов|PVID / tag processing
 Выбран штатный режим PVID с указанным VLAN ID и приоритетом. Настройки PON WAN сохраняются отдельно.|The factory PVID mode uses the specified VLAN ID and priority. PON WAN settings are saved separately.
 Отдельная таблица штатных WAN-подключений. Её VLAN ID не синхронизируется с PVID в разделе VLAN; записи могут сохраняться после обновления прошивки.|A separate table of factory WAN connections. Its VLAN ID is not synchronised with PVID in the VLAN section; entries may survive a firmware update.
-Готовый пароль преобразуется без изменения байтов. Для нового пароля сначала выберите формат, затем заполните поле.|A complete password is converted without changing its bytes. For a new password, choose the format first, then fill in the field.
 Формат переключён. Введите 10 печатных ASCII-символов или вернитесь в HEX, чтобы сохранить исходное значение.|Format changed. Enter 10 printable ASCII characters, or return to HEX to keep the original value.
 Формат переключён. Введите 20 hex-цифр пароля.|Format changed. Enter 20 hexadecimal password digits.
 Штатные разделы WAN, доступные в меню этой прошивки.|Factory WAN sections available in this firmware’s menu.
@@ -579,6 +576,5 @@ UNI, мосты, GEM и T-CONT|UNI, bridges, GEM and T-CONT
 Сменить тему|Switch theme
 Регистрация PON и сигнал RX|PON registration and RX signal
 Система|System
-Пользовательские версии ПО применяются в режиме 3. Для Eltex OLT — 0 · Стандартный.|Custom software versions apply in mode 3. For Eltex OLT use 0 · Standard.
-HEX: 20 цифр. ASCII: 10 печатных символов. Что уходит на OLT, показывает diag gpon get password.|HEX: 20 digits. ASCII: 10 printable characters. diag gpon get password shows what is sent to the OLT.
+Пользовательские версии ПО применяются в режиме 3. Для Eltex OLT проверен режим 3.|Custom software versions apply in mode 3. Mode 3 is verified with an Eltex OLT.
 Версия панели · раздел «Прошивка»|Panel version · Firmware section

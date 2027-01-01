@@ -6,7 +6,7 @@ export PATH
 LC_ALL=C
 export LC_ALL
 umask 077
-PANEL_VERSION=1.11.1
+PANEL_VERSION=1.11.2
 STATE=/tmp/odi-panel
 FLASH=/etc/scripts/flash
 NV=/bin/nv
@@ -91,6 +91,10 @@ if [ "$REQUEST_METHOD" = GET ]; then
   # entire log. Keep status polling small and show the most recent progress.
   emit firmware_log "$(awk 'BEGIN{RS="\r"}{if(NR>1)s=s "\r";s=s $0;if(length(s)>2048)s=substr(s,length(s)-2047)}END{printf "%s",s}' "$STATE/firmware-update.log" 2>/dev/null)"
   emit ok 1; exit 0;;
+ ploam)
+  . /etc/scripts/odi-diagnostics.sh
+  diag_ploam || fail '503 Service Unavailable' 'Diagnostics busy. Retry.'
+  exit 0;;
  telemetry|diagnostics)
   . /etc/scripts/odi-diagnostics.sh
   diag_collect || fail '503 Service Unavailable' 'Diagnostics busy. Retry.'
@@ -243,7 +247,9 @@ valid() {
  case "$vk" in
  GPON_SN) [ "${#vv}" = 12 ] && case "$vv" in *[!A-Za-z0-9]*) false;; *) tail=${vv#????}; case "$tail" in *[!0-9A-Fa-f]*) false;; *) true;; esac;; esac;;
  PON_VENDOR_ID) [ "${#vv}" = 4 ] && case "$vv" in *[!A-Za-z0-9]*) false;; *) true;; esac;;
- GPON_PLOAM_PASSWD) [ "${#vv}" = 20 ] && case "$vv" in *[!0-9a-fA-F]*) false;; *) true;; esac;;
+ # 20 hex digits, or a 10-character record written exactly like "flash set" does.
+ # runomci.sh passes it unquoted, so the text form allows no shell characters.
+ GPON_PLOAM_PASSWD) case "${#vv}" in 20) case "$vv" in *[!0-9a-fA-F]*) false;; *) true;; esac;; 10) case "$vv" in *[!A-Za-z0-9._-]*) false;; *) true;; esac;; *) false;; esac;;
  GPON_PLOAM_FORMAT) case "$vv" in 0|1) true;; *) false;; esac;;
  OUI) [ "${#vv}" = 6 ] && case "$vv" in *[!0-9A-Fa-f]*) false;; *) true;; esac;;
  OMCI_OLT_MODE) case "$vv" in 0|1|2|3) true;; *) false;; esac;;

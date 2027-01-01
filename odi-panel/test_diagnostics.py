@@ -13,6 +13,8 @@ r=Path(__file__).parent;a=sys.argv[1:]
 with (r/'log').open('a') as f:f.write(json.dumps(a)+'\\n')
 if 'set' in a or 'setenv' in a:sys.exit(99)
 if a[:3]==['gpon','get','onu-state']:print('ONU State: 4')
+elif a==['gpon','get','password']:print('password: 0000000000 ')
+elif a==['gpon','get','password-hex']:print('password: 0x30303030303030303030')
 elif a[:3]==['mib','get','84']:
  if len(a)==3:print('EntityID: 0x0101\\nEntityID: 0x0202')
  else:print('EntityID: '+a[3]+'\\nFwdOp: 0x02\\nrule PRI 0 VID 109\\nPassword: DO-NOT-EXPORT')
@@ -55,6 +57,10 @@ else:print('value: -19.25 dBm')
  assert (r/'log').read_text()==before
  raw,out=read('operation');assert out['ok']=='1'
  raw,out=read('diagnostics','');assert '403' in raw
+ raw,out=read('ploam');assert out['ok']=='1' and '0000000000' in out['ploam_text'] and '0x30303030303030303030' in out['ploam_hex'],(raw,out)
+ assert not (r/'runtime/read.lock').exists()
+ raw,out=read('ploam','');assert '403' in raw
+ raw,out=read('telemetry');assert '3030303030' not in raw and 'password: 0' not in str(out)
  (r/'runtime/write.lock').mkdir();raw,out=read('telemetry');assert '503' in raw
  (r/'runtime/firmware-phase').write_text('writing');(r/'runtime/firmware-error').write_text('READBACK')
  raw,out=read('operation');assert out['ok']=='1' and out['firmware_phase']=='writing' and out['firmware_error']=='READBACK'
