@@ -32,3 +32,5 @@
 Укажите пары Entity ID и FwdOp|Specify entity and FwdOp pairs
 Не удалось сохранить конфигурацию модов|Cannot save mod configuration
 Для PLOAM необходимо явно указать формат отображения|PLOAM requires an explicit display format
+Не удалось проверить запись конфигурации модов|Mod configuration read-back failed
+Идёт обновление прошивки. Терминал станет доступен после его окончания|Firmware update is running. Use the terminal after it finishes.

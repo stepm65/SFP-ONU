@@ -6,7 +6,7 @@ export PATH
 LC_ALL=C
 export LC_ALL
 umask 077
-PANEL_VERSION=1.11.2
+PANEL_VERSION=1.11.3
 STATE=/tmp/odi-panel
 FLASH=/etc/scripts/flash
 NV=/bin/nv
@@ -304,6 +304,7 @@ if [ "$action" = mods ]; then
  for key in $MODKEYS;do printf '%s=%s\n' "$key" "$(cat "$WORK/$key")";done >"$tmpconf" || fail '500 Internal Server Error' 'Cannot save mod configuration'
  # BusyBox on SFU 240408 has no mv/rename: copy the complete file, then remove it.
  if ! cp "$tmpconf" "$MODCONF";then rm -f "$tmpconf";fail '500 Internal Server Error' 'Cannot save mod configuration';fi
+ if ! cmp -s "$tmpconf" "$MODCONF";then rm -f "$tmpconf";fail '500 Internal Server Error' 'Mod configuration read-back failed';fi
  rm -f "$tmpconf"
  : >"$STATE/pending"
  cat "$WORK/submitted" >>"$STATE/pending-keys"

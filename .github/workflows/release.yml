@@ -34,13 +34,16 @@ jobs:
 
       - name: Resolve tag and source commit
         id: tag
+        env:
+          INPUT_TAG: ${{ github.event.inputs.tag }}
         run: |
           set -eu
           case "${{ github.event_name }}:${{ github.ref_type }}" in
             push:tag)  tag="${{ github.ref_name }}" ;;
             push:branch) tag="v$(cat odi-panel/VERSION)" ;;
-            *) tag="${{ github.event.inputs.tag }}" ;;
+            *) tag="$INPUT_TAG" ;;
           esac
+          printf '%s' "$tag" | grep -Eqx 'v[0-9]+\.[0-9]+\.[0-9]+' || { echo "::error::Tag must look like v1.2.3"; exit 1; }
           remote=$(git ls-remote origin "refs/tags/$tag" | cut -f1)
           if [ -n "$remote" ]; then
             if [ "${{ github.event_name }}:${{ github.ref_type }}" = "push:branch" ]; then
@@ -104,7 +107,7 @@ jobs:
           if [ "$committed" = "$rebuilt" ]; then
             echo "Rebuilt TAR is byte-identical to the committed one." >> "$GITHUB_STEP_SUMMARY"
           else
-            echo "::warning::Rebuilt TAR differs from the committed one (tool versions or timestamps). The committed TAR is published."
+            echo "::error::Rebuilt TAR differs from the committed one. Nothing is published."; exit 1
           fi
 
       - name: Package source ZIP

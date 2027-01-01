@@ -1,0 +1,11 @@
+{
+  "result": "passed",
+  "environment": "jsdom + simulated API; no device writes",
+  "checks": [
+    "only selected settings and mods are sent",
+    "password and format are one choice",
+    "state re-read after partial success",
+    "software versions activated by OMCI mode 3 are shown",
+    "export warns about values that will not load back"
+  ]
+}

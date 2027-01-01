@@ -23,7 +23,10 @@ async function logoutPanel(event){
  if((dirty||frameDirty)&&!await confirmAction('Покинуть без сохранения','Несохранённые изменения на этой странице будут потеряны.'))return;
  busy=true;const button=document.getElementById('logout');button.setAttribute('aria-disabled','true');
  try{
-  await pauseLive();await endDeviceSession();dirty=false;try{if(frame)frame.contentWindow.nativeDirty=false;}catch(_){}
+  await pauseLive();
+  // Close the root terminal window too; signing out must not depend on it.
+  if(termLeft()>0)try{await api('terminal_disable');}catch(_){}
+  termLog=[];termHistory=[];await endDeviceSession();dirty=false;try{if(frame)frame.contentWindow.nativeDirty=false;}catch(_){}
   try{sessionStorage.removeItem('odi-panel-return');}catch(_){}
   location.replace('/');
  }catch(_){

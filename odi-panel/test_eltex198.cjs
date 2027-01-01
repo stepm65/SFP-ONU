@@ -22,7 +22,7 @@ const pause=()=>new Promise(r=>setTimeout(r,20));
  d.querySelector('[data-profile-key="VLAN_CFG_TYPE"]').checked=false;
  await vm.runInContext('applyProfile()',c);
  assert.deepEqual(JSON.parse(JSON.stringify(writes[0])),{action:'save',fields:{OMCI_OLT_MODE:'3',OMCI_FAKE_OK:'1'}});
- assert.equal(writes[1].action,'mods');assert.equal(writes[1].fields.MOD_VLAN,'off');assert.equal(writes[1].fields.MOD_SWVER,'0');assert.equal(writes[1].fields.MOD_VLANS,'200');
+ assert.equal(writes[1].action,'mods');assert.deepEqual(writes[1].fields,{MOD_SWVER:'0',MOD_VLAN:'off'});
  assert.equal(vm.runInContext('JSON.stringify(Object.fromEntries([...privateProfileKeys,"PON_VENDOR_ID","GPON_ONU_MODEL","LAN_SPEED_MODE"].map(k=>[k,state[k]])))',c),identity);
  assert.equal(vm.runInContext('state.VLAN_CFG_TYPE',c),'1');
  vm.runInContext("ponHistory=[];lastObservedUptime=null;recordPonObservation({pon_state:'O5',sampled_uptime:'100'});recordPonObservation({pon_state:'O5',sampled_uptime:'110'});recordPonObservation({pon_state:'O5',sampled_uptime:''});recordPonObservation({pon_state:'O5',sampled_uptime:'5'});",c);

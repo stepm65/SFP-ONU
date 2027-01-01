@@ -25,7 +25,7 @@ if [ "$1" != worker ];then
  mkdir "$DEBUGROOT/starting" 2>/dev/null || exit 75
  if [ -d "$DEBUGROOT/running" ];then rm -r "$DEBUGROOT/starting";exit 75;fi
  # All removed files are fixed outputs inside this session directory.
- rm -f "$DEBUGROOT/stop" "$DEBUGROOT/status" "$DEBUGROOT/reader-error" "$DEBUGROOT/raw" "$DEBUGROOT/raw.1" "$DEBUGROOT/parsed" "$DEBUGROOT/parsed.1" "$DEBUGROOT/wire" "$DEBUGROOT/wire.1" "$DEBUGROOT/sent-new" "$DEBUGROOT/syslog-status" "$DEBUGROOT/ready" "$DEBUGROOT/failed" "$DEBUGROOT/credentials-wire"
+ rm -f "$DEBUGROOT/stop" "$DEBUGROOT/status" "$DEBUGROOT/reader-error" "$DEBUGROOT/raw" "$DEBUGROOT/raw.1" "$DEBUGROOT/parsed" "$DEBUGROOT/parsed.1" "$DEBUGROOT/wire" "$DEBUGROOT/wire.1" "$DEBUGROOT/sent-new" "$DEBUGROOT/syslog-status" "$DEBUGROOT/ready" "$DEBUGROOT/failed" "$DEBUGROOT/credentials-wire" "$DEBUGROOT/secrets" "$DEBUGROOT/secrets-ready"
  rm -f "$DEBUGROOT/previous-omcilog" "$DEBUGROOT/previous-omcilog.par" "$DEBUGROOT/native-before.txt" "$DEBUGROOT/credentials.txt"
  rm -f "$DEBUGROOT/reboot-until" "$DEBUGROOT/registration" "$DEBUGROOT/registration.1" "$DEBUGROOT/reg-wire" "$DEBUGROOT/reg-wire.1"
  started=$(log_tick);seconds=$(debug_get DEBUG_SECONDS);remote=$(debug_get DEBUG_REMOTE);debug_status preparing
@@ -47,6 +47,8 @@ if ! debug_valid DEBUG_SECONDS "$seconds" || ! debug_valid DEBUG_REMOTE "$remote
  debug_status invalid_config;: >"$DEBUGROOT/failed";rm -r "$DEBUGROOT/running";exit 2
 fi
 worker_mode=$2;finish_state=stopped
+# One destination for the whole session, even if the journal address changes later.
+net_host=$(log_get LOG_HOST);net_port=$(log_get LOG_PORT);net_tag=$(log_get LOG_TAG)
 started=$(log_tick);sent=0;reg_sent=0;reg_seq=0;reg_last=0;reg_mib=0;reg_o5=0;cli_pid='';cli_timer='';net_pid='';net_timer='';raw_pid='';parsed_pid='';trace_on=0;owns_fifo=0
 cleanup() {
  rm -f "$DEBUGROOT/reboot-until"
@@ -63,7 +65,7 @@ cleanup() {
  [ -z "$net_pid" ] || kill "$net_pid" 2>/dev/null
  [ -z "$net_timer" ] || kill "$net_timer" 2>/dev/null
  if [ "$owns_fifo" = 1 ];then rm -f /tmp/omcilog /tmp/omcilog.par;fi
- rm -f "$DEBUGROOT/ready"
+ rm -f "$DEBUGROOT/ready" "$DEBUGROOT/secrets" "$DEBUGROOT/secrets-ready"
  rm -f "$DEBUGROOT/boot-active"
  debug_status "$finish_state"
  rm -r "$DEBUGROOT/running"
@@ -88,7 +90,7 @@ done
 rm -f /tmp/omcilog /tmp/omcilog.par
 owns_fifo=1
 mknod /tmp/omcilog p && mknod /tmp/omcilog.par p || { finish_state=fifo_setup_failed;: >"$DEBUGROOT/failed";exit 1; }
-for part in raw raw.1 parsed parsed.1 wire wire.1 credentials-wire;do : >"$DEBUGROOT/$part";done
+for part in raw raw.1 parsed parsed.1 wire wire.1;do : >"$DEBUGROOT/$part";done
 awk -v output="$DEBUGROOT/raw" -v wire="$DEBUGROOT/wire" -v errorfile="$DEBUGROOT/reader-error" -f /etc/scripts/odi-debug-ring.awk </tmp/omcilog & raw_pid=$!
 awk -v output="$DEBUGROOT/parsed" -v errorfile="$DEBUGROOT/reader-error" -f /etc/scripts/odi-debug-ring.awk </tmp/omcilog.par & parsed_pid=$!
 printf '%s %s\n%s %s\n' "$raw_pid" "$(debug_pid_tick "$raw_pid")" "$parsed_pid" "$(debug_pid_tick "$parsed_pid")" >"$DEBUGROOT/readers"
@@ -111,12 +113,12 @@ if [ "$worker_mode" = boot ];then
 fi
 debug_status capturing
 {
- printf 'PRIVATE FULL DEBUG - unredacted values\nuptime=%s\n' "$(log_tick)"
+ printf 'PRIVATE FULL DEBUG - unredacted provider values, no device logins\nuptime=%s\n' "$(log_tick)"
  IFS= read -r capture_boot </proc/sys/kernel/random/boot_id;printf 'kernel_boot_id=%s\n' "$capture_boot"
- for key in GPON_SN GPON_PLOAM_FORMAT GPON_PLOAM_PASSWD LOID LOID_PASSWD LOID_OLD LOID_PASSWD_OLD ELAN_MAC_ADDR MAC_KEY SUSER_NAME SUSER_PASSWORD USER_NAME USER_PASSWORD PON_VENDOR_ID GPON_ONU_MODEL HW_HWVER HW_SERIAL_NO OUI OMCI_OLT_MODE OMCI_TM_OPT OMCI_FAKE_OK OMCC_VER OMCI_CUSTOM_ME OMCI_VEIP_SLOT_ID OMCI_LOGFILE OMCI_LOGFILE_MASK OMCI_DBGLVL VLAN_CFG_TYPE VLAN_MANU_MODE VLAN_MANU_TAG_VID VLAN_MANU_TAG_PRI LAN_SPEED_MODE;do /etc/scripts/flash get "$key" 2>/dev/null;done
+ for key in GPON_SN GPON_PLOAM_FORMAT GPON_PLOAM_PASSWD LOID LOID_PASSWD LOID_OLD LOID_PASSWD_OLD ELAN_MAC_ADDR MAC_KEY PON_VENDOR_ID GPON_ONU_MODEL HW_HWVER HW_SERIAL_NO OUI OMCI_OLT_MODE OMCI_TM_OPT OMCI_FAKE_OK OMCC_VER OMCI_CUSTOM_ME OMCI_VEIP_SLOT_ID OMCI_LOGFILE OMCI_LOGFILE_MASK OMCI_DBGLVL VLAN_CFG_TYPE VLAN_MANU_MODE VLAN_MANU_TAG_VID VLAN_MANU_TAG_PRI LAN_SPEED_MODE;do /etc/scripts/flash get "$key" 2>/dev/null;done
 } >"$DEBUGROOT/credentials.txt"
-# Explicit full syslog selection also includes the credential snapshot once.
-if [ "$remote" = 1 ];then awk '{print (NR-1000) "|CREDENTIAL " $0}' "$DEBUGROOT/credentials.txt" >"$DEBUGROOT/credentials-wire";sent=-1001;fi
+# Nothing leaves the stick until the list of values to mask is ready.
+if [ "$remote" = 1 ];then debug_secrets && : >"$DEBUGROOT/secrets-ready";fi
 while :;do
  [ ! -f "$DEBUGROOT/stop" ] || break
  [ $(($(log_tick)-started)) -lt "$seconds" ] || break

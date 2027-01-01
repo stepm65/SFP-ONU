@@ -57,7 +57,7 @@ else:print('value: -19.25 dBm')
  assert (r/'log').read_text()==before
  raw,out=read('operation');assert out['ok']=='1'
  raw,out=read('diagnostics','');assert '403' in raw
- raw,out=read('ploam');assert out['ok']=='1' and '0000000000' in out['ploam_text'] and '0x30303030303030303030' in out['ploam_hex'],(raw,out)
+ raw,out=read('ploam');assert out['ok']=='1' and '0000000000' in out['ploam_text'] and '0x30303030303030303030' in out['ploam_hex'] and out['ploam_text_rc']==out['ploam_hex_rc']=='0',(raw,out)
  assert not (r/'runtime/read.lock').exists()
  raw,out=read('ploam','');assert '403' in raw
  raw,out=read('telemetry');assert '3030303030' not in raw and 'password: 0' not in str(out)

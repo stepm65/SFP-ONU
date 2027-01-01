@@ -32,6 +32,9 @@ trap 'exit 1' 1 2 15
 active=$(getnv sw_active);commit=$(getnv sw_commit)
 case "$active:$commit" in 0:0|1:1);;*)fail '409 Conflict' BOOT_STATE;;esac
 [ "$bank" != "$active" ] || fail '409 Conflict' ACTIVE_BANK
+: >"$WORK/bank"
+# A terminal command must not run during the write.
+[ ! -d "$STATE/terminal/run.lock" ] || { term_owner=$(cat "$STATE/terminal/run.lock/owner" 2>/dev/null);case "$term_owner" in ''|*[!0-9]*) ;; *) ! kill -0 "$term_owner" 2>/dev/null || fail '409 Conflict' TERMINAL_ACTIVE;;esac; }
 : >"$WORK/devices";fw_geometry || fail '409 Conflict' PARTITIONS
 : >"$STATE/firmware-error";: >"$STATE/firmware-update.log"
 printf 'RECEIVING bank=%s\n' "$bank" >"$STATE/firmware-status";fw_phase receiving

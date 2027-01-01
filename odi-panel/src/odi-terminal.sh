@@ -106,6 +106,8 @@ terminal_request() {
   [ -n "$tcmd" ] || fail '400 Bad Request' 'Empty command'
   [ "$(term_remaining)" -gt 0 ] || fail '403 Forbidden' 'The terminal is off. Enable it first.'
   term_lock
+  # Checked under run.lock: upload.cgi looks at run.lock the same way.
+  if [ -f "$STATE/write.lock/image.tar" ] || [ -f "$STATE/write.lock/bank" ]; then rm -r "$TERMROOT/run.lock"; fail '409 Conflict' 'Firmware update is running. Use the terminal after it finishes.'; fi
   trap 'term_kill "$(cat "$TERMROOT/pid" 2>/dev/null)"; rm -f "$TERMROOT/pid"; rm -r "$TERMROOT/run.lock"' 0
   rm -f "$TERMROOT/abort" "$TERMROOT/next-cwd"
   tcwd=$(cat "$TERMROOT/cwd" 2>/dev/null); [ -n "$tcwd" ] || tcwd=/

@@ -135,6 +135,14 @@ def main():
         checks.append('the window expires by uptime; expired terminals refuse commands')
 
         fields(call('terminal_enable'))
+        # No commands while a firmware image is being received or written.
+        for name in ['image.tar', 'bank']:
+            (state / 'write.lock').mkdir(); (state / 'write.lock' / name).write_text('1')
+            assert '409' in status(run('echo no')), name
+            assert not (state / 'terminal/run.lock').exists()
+            (state / 'write.lock' / name).unlink(); (state / 'write.lock').rmdir()
+        assert fields(run('echo yes'))['terminal_output'] == 'yes'
+        checks.append('commands are refused while a firmware update holds the write lock')
         off = fields(call('terminal_disable'))
         assert off['terminal_remaining'] == '0' and '403' in status(run('echo off'))
         assert 'terminal=disabled' in (state / 'events.log').read_text()

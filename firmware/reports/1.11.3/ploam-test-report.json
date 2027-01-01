@@ -1,0 +1,12 @@
+{
+  "result": "passed",
+  "environment": "jsdom + simulated API; no device writes",
+  "checks": [
+    "10-character record shown and kept as is",
+    "other fields save while it is stored",
+    "hex / as-typed conversion both ways",
+    "invalid as-typed values rejected",
+    "profile round trip keeps record and format",
+    "live password readout: match, zero bytes, mismatch, read error"
+  ]
+}

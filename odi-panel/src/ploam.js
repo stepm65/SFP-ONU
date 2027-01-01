@@ -41,27 +41,30 @@ function captureDrafts(savedForm){return Array.from(document.querySelectorAll('[
 function restoreDrafts(drafts){for(const draft of drafts){const f=document.querySelector('[data-settings="'+draft.id+'"]');if(!f)continue;for(const v of draft.fields){const el=v.name?f.elements[v.name]:document.getElementById(v.id);if(!el)continue;el.value=v.value;if(v.format!==undefined)el.dataset.format=v.format;if(v.edited!==undefined)el.dataset.edited=v.edited;}const input=f.elements.GPON_PLOAM_PASSWD,select=f.querySelector('#ploam-format');if(input&&select){configurePloam(input,select,input.dataset.format||'0');bindPloamSwitch(input,select);}}}
 // What the PON driver holds right now, next to what is saved.
 function parsePloamLive(data){
- const text=/password:[ ]?([^\r\n]*)/i.exec(data.ploam_text||''),hex=/0x([0-9a-f]{20})\b/i.exec(data.ploam_hex||'');
- return {text:text&&!/READ_ERROR/.test(data.ploam_text)?text[1].trim():null,hex:hex?hex[1].toLowerCase():null};
+ // Only a command that finished without an error is trusted. diag ends the text with one space.
+ const text=data.ploam_text_rc==='0'?/password: ?([^\r\n]*)/i.exec(data.ploam_text||''):null,hex=data.ploam_hex_rc==='0'?/0x([0-9a-f]{20})(?![0-9a-f])/i.exec(data.ploam_hex||''):null;
+ return {text:text?text[1].replace(/ $/,''):null,hex:hex?hex[1].toLowerCase():null};
 }
 function ploamVerdict(live,saved){
- if(live.hex===null&&live.text===null)return {tone:'warn',text:bi('Стик не вернул пароль. Повторите чтение.','The stick returned no password. Read again.')};
- if(live.hex?/^0+$/.test(live.hex):!live.text)return {tone:'warn',text:bi('Стик держит пустой пароль: нулевые байты. Если O5 держится, ничего не меняйте.','The stick holds an empty password: zero bytes. If O5 is stable, change nothing.')};
+ const unknown={tone:'warn',text:bi('Чтение не подтверждено: стик не вернул все десять байтов. Повторите.','Not confirmed: the stick did not return all ten bytes. Read again.')};
+ const hex=live.hex||(live.text!==null&&/^[\x20-\x7e]{10}$/.test(live.text)?encode(live.text):null);
+ if(!hex)return unknown;
+ if(/^0+$/.test(hex))return {tone:'warn',text:bi('Стик держит пустой пароль: нулевые байты. Если O5 держится, ничего не меняйте.','The stick holds an empty password: zero bytes. If O5 is stable, change nothing.')};
  if(!saved)return {tone:'info',text:bi('В настройках пароль не задан.','No password is saved in settings.')};
- const hex=live.hex||encode(live.text),want=ploamIsHex(saved)?saved.toLowerCase():/^[\x20-\x7e]+$/.test(saved)?encode(saved):'';
+ const want=ploamIsHex(saved)?saved.toLowerCase():/^[\x20-\x7e]+$/.test(saved)?encode(saved):'';
  if(hex===want)return {tone:'ok',text:bi('Совпадает с сохранённым паролем.','Matches the saved password.')};
  return {tone:'warn',text:bi('Отличается от сохранённого. Новый пароль начинает действовать после перезагрузки.','Differs from the saved password. A new password takes effect after a reboot.')};
 }
 function paintPloamLive(data){
  const box=document.getElementById('ploam-live');if(!box)return;const live=parsePloamLive(data),verdict=ploamVerdict(live,state.GPON_PLOAM_PASSWD);
- box.innerHTML='<dl class="ploam-values" data-no-translate><div><dt>'+bi('Текст','Text')+'</dt><dd class="mono">'+esc(live.text||'—')+'</dd></div><div><dt>'+bi('Байты','Bytes')+'</dt><dd class="mono">'+esc(live.hex?live.hex.match(/../g).join(' '):'—')+'</dd></div></dl><p class="ploam-verdict '+verdict.tone+'">'+esc(verdict.text)+'</p>';
+ box.innerHTML='<dl class="ploam-values" data-no-translate><div><dt>'+bi('Текст','Text')+'</dt><dd class="mono">'+esc(live.text||'—')+'</dd></div><div><dt>'+bi('Байты','Bytes')+'</dt><dd class="mono">'+esc(live.hex?live.hex.match(/../g).join(' '):'—')+'</dd></div><div><dt>'+bi('Прочитано','Read at')+'</dt><dd class="mono">'+esc(new Date().toLocaleTimeString())+'</dd></div></dl><p class="ploam-verdict '+verdict.tone+'">'+esc(verdict.text)+'</p>';
 }
 function bindPloamRead(){
  const button=document.getElementById('ploam-read');if(!button)return;
  button.onclick=async()=>{
   if(busy)return;
-  if(preview){paintPloamLive({ploam_text:'password: '+(ploamIsHex(state.GPON_PLOAM_PASSWD)?ploamAscii(state.GPON_PLOAM_PASSWD):state.GPON_PLOAM_PASSWD),ploam_hex:'password: 0x'+(ploamIsHex(state.GPON_PLOAM_PASSWD)?state.GPON_PLOAM_PASSWD:encode(state.GPON_PLOAM_PASSWD))});return;}
-  button.disabled=true;
+  if(preview){paintPloamLive({ploam_text_rc:'0',ploam_hex_rc:'0',ploam_text:'password: '+(ploamIsHex(state.GPON_PLOAM_PASSWD)?ploamAscii(state.GPON_PLOAM_PASSWD):state.GPON_PLOAM_PASSWD),ploam_hex:'password: 0x'+(ploamIsHex(state.GPON_PLOAM_PASSWD)?state.GPON_PLOAM_PASSWD:encode(state.GPON_PLOAM_PASSWD))});return;}
+  button.disabled=true;document.getElementById('ploam-live').replaceChildren();
   try{await pauseLive();paintPloamLive(await readApi('ploam'));}catch(e){toast(e.message,true);}finally{button.disabled=false;restartLive();}
  };
 }

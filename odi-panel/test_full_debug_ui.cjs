@@ -21,7 +21,7 @@ const fs=require('fs'),vm=require('vm'),assert=require('assert'),{JSDOM}=require
   assert(d.querySelector('#reboot-probe-status').textContent.includes('299'));
   assert(!d.querySelector('#reboot-probe-events script'));assert(!d.querySelector('#registration-output script'));
   await vm.runInContext("rebootProbeAction('stop')",c);assert.equal(calls.at(-1).a,'debug_guard_stop');
-  w.ODILang.set('en');assert(form.textContent.includes('Full debug with passwords and OMCI'));assert(form.textContent.includes('RAW packets and passwords to configured server'));
+  w.ODILang.set('en');assert(form.textContent.includes('Full PON and OMCI debug'));assert(form.textContent.includes('RAW packets to configured server, passwords masked'));
   assert(form.textContent.includes('Registration counters'));
   assert(d.querySelector('[data-guard-action=start]').textContent.includes('Enable during capture'));
  vm.runInContext('clearTimeout(debugTimer);',c);w.close();

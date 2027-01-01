@@ -46,12 +46,24 @@ debug_guard_remaining() {
  dg_now=$(log_tick);dg_left=$((dg_until-dg_now))
  if [ "$dg_left" -gt 0 ] && [ "$dg_left" -le 300 ] && grep -q '^state=capturing$' "$DEBUGROOT/status" 2>/dev/null;then printf '%s' "$dg_left";else printf 0;fi
 }
+# Known passwords as plain text (P) and as hex bytes (H), to mask in remote copies.
+debug_secrets() {
+ for key in GPON_PLOAM_PASSWD LOID LOID_PASSWD LOID_OLD LOID_PASSWD_OLD MAC_KEY SUSER_PASSWORD USER_PASSWORD;do /etc/scripts/flash get "$key" 2>/dev/null;done |
+ awk 'BEGIN{for(i=32;i<127;i++)ord[sprintf("%c",i)]=sprintf("%02x",i);digits="0123456789abcdef"}
+  function text(h, i,n,o){o="";for(i=1;i<length(h);i+=2){n=(index(digits,substr(h,i,1))-1)*16+index(digits,substr(h,i+1,1))-1;if(n<32||n>126)return "";o=o sprintf("%c",n)}return o}
+  function add(v, i,h){if(length(v)<3||seen[v]++)return;print "P" v;h="";for(i=1;i<=length(v);i++)h=h ord[substr(v,i,1)];print "H" h}
+  /^(GET fail|\[ERR\])/{next}
+  {p=index($0,"=");if(!p)next;k=substr($0,1,p-1);v=substr($0,p+1);add(v);l=tolower(v)
+   if(l~/^[0-9a-f]+$/&&(k=="GPON_PLOAM_PASSWD"&&length(l)==20||k=="MAC_KEY"&&length(l)==32)){if(l!~/^0+$/)print "H" l;if(length(l)==20)add(text(l))}}
+  END{print "E"}
+ ' >"$DEBUGROOT/secrets"
+}
 debug_send() {
- [ "$remote" = 1 ] || return 0
- host=$(log_get LOG_HOST);port=$(log_get LOG_PORT);tag=$(log_get LOG_TAG)
+ [ "$remote" = 1 ] && [ -f "$DEBUGROOT/secrets-ready" ] || return 0
+ host=$net_host;port=$net_port;tag=$net_tag
  log_valid LOG_HOST "$host" && [ -n "$host" ] && log_valid LOG_PORT "$port" && log_valid LOG_TAG "$tag" || return 1
  set --
- for part in credentials-wire wire.1 wire;do [ ! -f "$DEBUGROOT/$part" ] || set -- "$@" "$DEBUGROOT/$part";done
+ for part in wire.1 wire;do [ ! -f "$DEBUGROOT/$part" ] || set -- "$@" "$DEBUGROOT/$part";done
  debug_send_batch RAW "$sent" "$@";sent=$next_sent
  set --
  for part in reg-wire.1 reg-wire;do [ ! -f "$DEBUGROOT/$part" ] || set -- "$@" "$DEBUGROOT/$part";done
@@ -60,10 +72,16 @@ debug_send() {
 debug_send_batch() {
  stream=$1;seen=$2;shift 2;next_sent=$seen
  [ "$#" -gt 0 ] || return 0
- # Native ASCII lines are carried without filtering. Avoid blocking FIFO readers.
+ # Known passwords are masked; everything else is carried as is. Avoid blocking FIFO readers.
  rm -f "$DEBUGROOT/sent-new"
- awk -F'|' -v seen="$seen" -v tag="$tag" -v stream="$stream" '
-  {id=$1+0;if(id<=seen)next;line=substr($0,index($0,"|")+1);msg="<134>1 - " tag " odi-full - " stream " - seq=" id " " line;
+ awk -F'|' -v seen="$seen" -v tag="$tag" -v stream="$stream" -v secrets="$DEBUGROOT/secrets" '
+  function mask(s, i,low,out,at){
+   # A plain match inside a hex dump would hit unrelated bytes.
+   if(s!~/^[0-9A-Fa-f \t]*$/)for(i=1;i<=np;i++){out="";while((at=index(s,plain[i]))>0){out=out substr(s,1,at-1) "***";s=substr(s,at+length(plain[i]))}s=out s}
+   for(i=1;i<=nh;i++){out="";low=tolower(s);while(match(low,hex[i])){out=out substr(s,1,RSTART-1) "***";s=substr(s,RSTART+RLENGTH);low=substr(low,RSTART+RLENGTH)}s=out s}
+   return s}
+  BEGIN{while((getline row <secrets)>0){v=substr(row,2);if(row~/^P/)plain[++np]=v;else if(row=="E")ready=1;else{r=substr(v,1,2);for(i=3;i<length(v);i+=2)r=r " ?" substr(v,i,2);hex[++nh]=r}}close(secrets);if(!ready)exit}
+  {id=$1+0;if(id<=seen)next;line=mask(substr($0,index($0,"|")+1));msg="<134>1 - " tag " odi-full - " stream " - seq=" id " " line;
    if(total+length(msg)+12>32768)exit;printf "%d %s",length(msg),msg;total+=length(msg)+12;last=id}
   END{if(last)print last >lastfile}
  ' lastfile="$DEBUGROOT/sent-new" "$@" >"$DEBUGROOT/batch" 2>/dev/null

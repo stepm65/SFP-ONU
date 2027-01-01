@@ -23,7 +23,7 @@ with tempfile.TemporaryDirectory(dir=P) as temp:
  fixture='''#!/bin/sh
 R=ROOT
 case "$1" in
- start) mkdir "$R/running";printf 'state=capturing\n' >"$R/status";printf 'GPON_PLOAM_PASSWD=FAKE-PLOAM\nSUSER_PASSWORD=FAKE-ADMIN\n' >"$R/credentials.txt";;
+ start) mkdir "$R/running";printf 'state=capturing\n' >"$R/status";printf 'GPON_PLOAM_PASSWD=FAKE-PLOAM\n' >"$R/credentials.txt";;
  stop) rm -r "$R/running";printf 'state=stopped\n' >"$R/status";;
  *) exit 2;;
 esac
@@ -49,10 +49,10 @@ esac
  assert b'debug_rc=30' in request('debug_stop')
  raw=request('debug_export');assert b'application/x-tar' in raw
  with tarfile.open(fileobj=io.BytesIO(raw.split(b'\r\n\r\n',1)[1])) as archive:
-  credentials=archive.extractfile('credentials.txt').read();assert b'FAKE-PLOAM' in credentials and b'FAKE-ADMIN' in credentials
+  credentials=archive.extractfile('credentials.txt').read();assert b'FAKE-PLOAM' in credentials
   assert archive.extractfile('raw').read()==(debug/'raw').read_bytes()
   assert archive.extractfile('parsed').read()==parsed.encode()
- checks.append('stopped PRIVATE TAR includes exact RAW/parsed data and unmasked credential snapshot')
+ checks.append('stopped PRIVATE TAR includes exact RAW/parsed data and provider data snapshot')
  checks.append('ordinary logs/status do not expose the private capture')
  # Full TCP syslog uses its explicit option and transmits complete records.
  server=socket.socket();server.bind(('127.0.0.1',0));server.listen();port=server.getsockname()[1];received=[]
@@ -67,19 +67,28 @@ esac
  (r/'nc').write_text('#!/usr/bin/python3\nimport sys,socket\nwith socket.create_connection((sys.argv[1],int(sys.argv[2])),timeout=2) as s:s.sendall(sys.stdin.buffer.read())\n');(r/'nc').chmod(0o755)
  dl=r/'debuglib.sh';dl.write_text(dl.read_text().replace('/bin/nc',str(r/'nc')).replace('sleep 2;','sleep 12;' if devpath.HOST_TIMEOUT_SCALE>1 else 'sleep 2;'))
  (r/'logging.conf').write_text(f'LOG_HOST=127.0.0.1\nLOG_PORT={port}\nLOG_TAG=debug-test\nLOG_REMOTE=0\n')
- (debug/'credentials-wire').write_text('-999|CREDENTIAL PLOAM=FAKE-PLOAM\n')
- (debug/'wire.1').unlink();(debug/'wire').write_text('1|'+frames[0]+'\n')
+ debugsh=(P/'src/odi-debug.sh').read_text()
+ assert 'SUSER_PASSWORD' not in debugsh and 'USER_PASSWORD' not in debugsh and '|CREDENTIAL' not in debugsh
+ flash=r/'flash';flash.write_text('#!/bin/sh\ncase "$2" in GPON_PLOAM_PASSWD) echo GPON_PLOAM_PASSWD=3132333435616263646A;; LOID_PASSWD) echo LOID_PASSWD=Lo.id+Pw;; SUSER_PASSWORD) echo SUSER_PASSWORD=FAKE-ADMIN;; LOID) echo LOID=0000000000;; *) echo "GET fail.";;esac\n');flash.chmod(0o755)
+ dl.write_text(dl.read_text().replace('/etc/scripts/flash',str(flash)))
+ hexpw='3132333435616263646a';loidhex='Lo.id+Pw'.encode().hex()
+ lines=[frames[0],'00aa'+hexpw.upper()+'00bb','11 '+' '.join(loidhex[i:i+2] for i in range(0,len(loidhex),2))+' 22','PLOAM password: 12345abcdj, LOID password: Lo.id+Pw Lo.id+Pw','admin FAKE-ADMIN']
+ (debug/'wire.1').unlink();(debug/'wire').write_text(''.join(f'{i}|{line}\n' for i,line in enumerate(lines,1)))
  (debug/'reg-wire').write_text('1|uptime=20 Total RX OMCI: 2\n')
- source='PATH='+path+';export PATH;. '+shlex.quote(lib)+';remote=1;sent=-1001;debug_send'
+ source='PATH='+path+';export PATH;. '+shlex.quote(lib)+';remote=1;sent=0;net_host=$(log_get LOG_HOST);net_port=$(log_get LOG_PORT);net_tag=$(log_get LOG_TAG);debug_send;[ ! -s "$DEBUGROOT/syslog-status" ] || exit 9;debug_secrets && : >"$DEBUGROOT/secrets-ready";printf "LOG_HOST=192.0.2.1\\n" >"$LOGCONF";debug_send'
  proc=subprocess.run(['/bin/sh','-c',source],capture_output=True,text=True,timeout=45*devpath.HOST_TIMEOUT_SCALE);assert proc.returncode==0,proc.stderr
  thread.join(30);server.close();assert received
  assert len(received)==2
  data=b''.join(received);messages=[]
  while data:
   count,rest=data.split(b' ',1);count=int(count);messages.append(rest[:count]);data=rest[count:]
- assert len(messages)==3 and b'FAKE-PLOAM' in messages[0] and frames[0].encode() in messages[1]
- assert b'REGISTRATION - seq=1 uptime=20 Total RX OMCI: 2' in messages[2]
- checks.append('explicit full syslog includes unredacted credentials and complete RAW frames with RFC 6587 framing')
+ assert len(messages)==6,messages
+ assert messages[0].endswith(frames[0].encode()),'zero padding must survive a password made of zeros'
+ assert messages[1].endswith(b'00aa***00bb') and messages[2].endswith(b'11 *** 22'),messages[1:3]
+ assert messages[3].endswith(b'PLOAM password: ***, LOID password: *** ***') and messages[4].endswith(b'admin ***'),messages[3:5]
+ joined=b''.join(received);assert not any(x in joined or x.upper() in joined for x in [hexpw.encode(),loidhex.encode(),b'12345abcdj',b'Lo.id+Pw',b'FAKE-ADMIN'])
+ assert b'REGISTRATION - seq=1 uptime=20 Total RX OMCI: 2' in messages[5]
+ checks.append('explicit full syslog masks known passwords in text and hex, keeps other RAW bytes, uses RFC 6587 framing, waits for the mask list and keeps one destination per session')
  checks.append('registration counters use their own framed syslog stream and sequence cursor')
  # Repeated registration appends resume sequence and rotation accounting.
  for first,last in [(0,250),(250,375)]:

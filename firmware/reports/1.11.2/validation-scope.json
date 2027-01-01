@@ -28,8 +28,6 @@
     "drivers",
     "bin/omci_app",
     "bin/boa patch",
-    "all CGI actions (only the version label changed)",
-    "device scripts",
     "firmware bank writer and upload protocol",
     "subscriber settings"
   ],
@@ -46,5 +44,6 @@
     "profiles keep the PLOAM record and its format exactly",
     "Eltex OLT preset sets OMCI_OLT_MODE 3 and OMCI_FAKE_OK 1"
   ],
-  "ploam_readout_check": "simulated diag output based on format strings in the stock binary; not a physical ONU"
+  "ploam_readout_check": "simulated diag output based on format strings in the stock binary; not a physical ONU",
+  "correction": "\"preserved\" wrongly listed CGI actions and device scripts as unchanged: api.cgi validation, a new PLOAM query and odi-diagnostics.sh changed"
 }

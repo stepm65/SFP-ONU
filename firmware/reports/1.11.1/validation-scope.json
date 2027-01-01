@@ -28,8 +28,6 @@
     "drivers",
     "bin/omci_app",
     "bin/boa patch",
-    "all CGI actions (only the version label changed)",
-    "device scripts",
     "firmware bank writer and upload protocol",
     "subscriber settings"
   ],
@@ -44,5 +42,6 @@
     "saving a MAC address containing A-F no longer fails the read-back check: xmlconfig prints ELAN_MAC_ADDR in lowercase, api.cgi now compares lowercase",
     "MAC is shown in lowercase after MACKEY calculation and in imported profiles; the MACKEY result is unchanged"
   ],
-  "mac_save_check": "stock configd and xmlconfig run under qemu-user (MIPS), browser scenario enter-calculate-save: 1.11.0 fails, the fix saves both values. Not a physical ONU."
+  "mac_save_check": "stock configd and xmlconfig run under qemu-user (MIPS), browser scenario enter-calculate-save: 1.11.0 fails, the fix saves both values. Not a physical ONU.",
+  "correction": "\"preserved\" wrongly listed CGI actions and device scripts as unchanged: MAC write and read-back in api.cgi changed"
 }
